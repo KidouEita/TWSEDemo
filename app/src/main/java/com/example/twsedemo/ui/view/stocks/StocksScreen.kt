@@ -297,7 +297,8 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = Color.LightGray.copy(alpha = 0.2f),
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(text = stock.code, style = MaterialTheme.typography.bodySmall)
