@@ -5,8 +5,8 @@
     <string name="action_sort">排序方式</string>
     <string name="action_close">關閉</string>
 
-    <string name="sort_order_ascending">代號遞增</string>
-    <string name="sort_order_descending">代號遞減</string>
+    <string name="sort_order_ascending">依股票代號升序</string>
+    <string name="sort_order_descending">依股票代號降序</string>
 
     <string name="label_pe_ratio_value">本益比：%1$s</string>
     <string name="label_dividend_yield_value">殖利率：%1$s</string>

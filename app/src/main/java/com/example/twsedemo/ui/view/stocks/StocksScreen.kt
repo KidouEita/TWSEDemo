@@ -207,14 +207,14 @@ private fun SortOrderSheetContent(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         SortOrderOption(
-            label = stringResource(R.string.sort_order_ascending),
-            selected = selected == StocksSortOrder.CodeAscending,
-            onClick = { onSelect(StocksSortOrder.CodeAscending) },
-        )
-        SortOrderOption(
             label = stringResource(R.string.sort_order_descending),
             selected = selected == StocksSortOrder.CodeDescending,
             onClick = { onSelect(StocksSortOrder.CodeDescending) },
+        )
+        SortOrderOption(
+            label = stringResource(R.string.sort_order_ascending),
+            selected = selected == StocksSortOrder.CodeAscending,
+            onClick = { onSelect(StocksSortOrder.CodeAscending) },
         )
     }
 }
