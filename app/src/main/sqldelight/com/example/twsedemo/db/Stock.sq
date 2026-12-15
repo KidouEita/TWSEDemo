@@ -19,7 +19,7 @@ CREATE TABLE stockEntity (
 selectAll:
 SELECT *
 FROM stockEntity
-ORDER BY code;
+ORDER BY code DESC;
 
 -- Each source (STOCK_DAY_ALL / STOCK_DAY_AVG_ALL / BWIBBU_ALL) only owns a subset of
 -- columns, so merging is done as "insert the row if missing, then update just that
