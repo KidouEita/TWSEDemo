@@ -187,7 +187,7 @@ private fun StockDetailDialog(stock: StockViewObject, onDismissRequest: () -> Un
         text = {
             Column {
                 Text(stringResource(R.string.label_pe_ratio_value, displayOrNoData(stock.peRatio)))
-                Text(stringResource(R.string.label_dividend_yield_value, displayOrNoData(stock.dividendYield)))
+                Text(stringResource(R.string.label_dividend_yield_value, displayPercentOrNoData(stock.dividendYield)))
                 Text(stringResource(R.string.label_pb_ratio_value, displayOrNoData(stock.pbRatio)))
             }
         },
@@ -289,6 +289,11 @@ private fun PriceTone.toColor(): Color =
 @Composable
 private fun displayOrNoData(value: String?): String =
     if (value.isNullOrBlank()) stringResource(R.string.no_data) else value
+
+/** 殖利率是百分比數值，有資料時額外補上 "%"；無資料時沿用 [displayOrNoData] 的文字，不加 "%"。 */
+@Composable
+private fun displayPercentOrNoData(value: String?): String =
+    if (value.isNullOrBlank()) stringResource(R.string.no_data) else "$value%"
 
 @Composable
 private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modifier = Modifier) {
