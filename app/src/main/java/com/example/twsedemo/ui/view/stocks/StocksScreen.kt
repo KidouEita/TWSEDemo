@@ -44,11 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.twsedemo.R
 import com.example.twsedemo.ui.theme.TWSEDemoTheme
 import java.time.Instant
 import java.time.ZoneId
@@ -69,12 +71,14 @@ fun StocksScreen(
     var selectedStock by remember { mutableStateOf<StockViewObject?>(null) }
 
     val context = LocalContext.current
+    val errorWithCodeFormat = stringResource(R.string.error_toast_with_code)
+    val errorWithoutCodeFormat = stringResource(R.string.error_toast_without_code)
     LaunchedEffect(viewModel) {
         viewModel.errorEvent.collect { event ->
             val text = if (event.code != null) {
-                "錯誤 ${event.code}：${event.message}"
+                errorWithCodeFormat.format(event.code, event.message)
             } else {
-                "連線錯誤：${event.message}"
+                errorWithoutCodeFormat.format(event.message)
             }
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
@@ -84,13 +88,19 @@ fun StocksScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("台股每日成交資訊") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
-                        Icon(imageVector = Icons.Default.Settings, contentDescription = "設定")
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.action_settings),
+                        )
                     }
                     IconButton(onClick = { showSortSheet = true }) {
-                        Icon(imageVector = Icons.Default.Menu, contentDescription = "排序方式")
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = stringResource(R.string.action_sort),
+                        )
                     }
                 },
             )
@@ -169,15 +179,15 @@ private fun StockDetailDialog(stock: StockViewObject, onDismissRequest: () -> Un
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(onClick = onDismissRequest) {
-                Text("關閉")
+                Text(stringResource(R.string.action_close))
             }
         },
         title = { Text(stock.name) },
         text = {
             Column {
-                Text("本益比：${displayOrNoData(stock.peRatio)}")
-                Text("殖利率：${displayOrNoData(stock.dividendYield)}")
-                Text("股價淨值比：${displayOrNoData(stock.pbRatio)}")
+                Text(stringResource(R.string.label_pe_ratio_value, displayOrNoData(stock.peRatio)))
+                Text(stringResource(R.string.label_dividend_yield_value, displayOrNoData(stock.dividendYield)))
+                Text(stringResource(R.string.label_pb_ratio_value, displayOrNoData(stock.pbRatio)))
             }
         },
     )
@@ -191,17 +201,17 @@ private fun SortOrderSheetContent(
 ) {
     Column(modifier = modifier.padding(bottom = 16.dp)) {
         Text(
-            text = "排序方式",
+            text = stringResource(R.string.action_sort),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         SortOrderOption(
-            label = "代號遞增",
+            label = stringResource(R.string.sort_order_ascending),
             selected = selected == StocksSortOrder.CodeAscending,
             onClick = { onSelect(StocksSortOrder.CodeAscending) },
         )
         SortOrderOption(
-            label = "代號遞減",
+            label = stringResource(R.string.sort_order_descending),
             selected = selected == StocksSortOrder.CodeDescending,
             onClick = { onSelect(StocksSortOrder.CodeDescending) },
         )
@@ -238,7 +248,7 @@ private fun StockList(
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item {
             Text(
-                text = "最後更新時間：${formatUpdateTime(latestUpdateTime)}",
+                text = stringResource(R.string.last_update_time, formatUpdateTime(latestUpdateTime)),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -255,9 +265,10 @@ private fun StockList(
 private val updateTimeFormatter: DateTimeFormatter =
     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
 
+@Composable
 private fun formatUpdateTime(epochMillis: Long?): String =
     if (epochMillis == null) {
-        "尚未更新"
+        stringResource(R.string.not_updated_yet)
     } else {
         updateTimeFormatter.format(Instant.ofEpochMilli(epochMillis))
     }
@@ -275,8 +286,9 @@ private fun PriceTone.toColor(): Color =
     }
 
 /** TWSE API 對部分證券會回傳空字串而非缺少欄位，顯示時一併視為無資料。 */
+@Composable
 private fun displayOrNoData(value: String?): String =
-    if (value.isNullOrBlank()) "無資料" else value
+    if (value.isNullOrBlank()) stringResource(R.string.no_data) else value
 
 @Composable
 private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -291,14 +303,22 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
             Text(text = stock.code, style = MaterialTheme.typography.bodySmall)
             Text(text = stock.name, style = MaterialTheme.typography.bodyLarge)
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text("開盤價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.label_opening_price),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = displayOrNoData(stock.openingPrice),
                     color = stock.openingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
-                Text("收盤價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.label_closing_price),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = displayOrNoData(stock.closingPrice),
                     color = stock.closingPriceTone.toColor(),
@@ -307,13 +327,21 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text("最高價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.label_highest_price),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = displayOrNoData(stock.highestPrice),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
-                Text("最低價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.label_lowest_price),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = displayOrNoData(stock.lowestPrice),
                     modifier = Modifier.weight(1f),
@@ -321,14 +349,22 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text("漲跌價差", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.label_change),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = displayOrNoData(stock.change),
                     color = stock.changeTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
-                Text("月平均價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.label_monthly_average_price),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     text = displayOrNoData(stock.monthlyAveragePrice),
                     modifier = Modifier.weight(1f),
@@ -340,7 +376,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "成交筆數",
+                    stringResource(R.string.label_transaction_count),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
@@ -352,7 +388,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "成交股數",
+                    stringResource(R.string.label_trade_volume),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
@@ -364,7 +400,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    "成交金額",
+                    stringResource(R.string.label_trade_value),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
