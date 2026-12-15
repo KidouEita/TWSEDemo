@@ -40,6 +40,9 @@ class StocksViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<StocksUiState>(StocksUiState.Loading)
     val uiState: StateFlow<StocksUiState> = _uiState.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     init {
         viewModelScope.launch {
             combine(stocksRepository.observeStocks(), _sortOrder) { stocks, order ->
@@ -59,6 +62,7 @@ class StocksViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
+            _isRefreshing.value = true
             try {
                 stocksRepository.refresh()
             } catch (e: CancellationException) {
@@ -67,6 +71,8 @@ class StocksViewModel @Inject constructor(
                 if (_uiState.value !is StocksUiState.Success) {
                     _uiState.value = StocksUiState.Error(e.message ?: "發生未知錯誤")
                 }
+            } finally {
+                _isRefreshing.value = false
             }
         }
     }
