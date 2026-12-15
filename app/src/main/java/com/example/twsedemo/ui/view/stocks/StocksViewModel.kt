@@ -9,8 +9,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+enum class StocksSortOrder {
+    CodeAscending,
+    CodeDescending,
+}
 
 sealed interface StocksUiState {
     data object Loading : StocksUiState
@@ -20,25 +26,35 @@ sealed interface StocksUiState {
 
 /**
  * 畫面只訂閱 [StocksRepository] 曝露的本地快取（單向資料流：API -> SqlDelight -> UI），
- * [refresh] 則是唯一會觸發網路請求並寫回快取的動作。
+ * [refresh] 則是唯一會觸發網路請求並寫回快取的動作。[sortOrder] 只是顯示順序的畫面狀態，
+ * 不會影響快取內容。
  */
 @HiltViewModel
 class StocksViewModel @Inject constructor(
     private val stocksRepository: StocksRepository,
 ) : ViewModel() {
 
+    private val _sortOrder = MutableStateFlow(StocksSortOrder.CodeDescending)
+    val sortOrder: StateFlow<StocksSortOrder> = _sortOrder.asStateFlow()
+
     private val _uiState = MutableStateFlow<StocksUiState>(StocksUiState.Loading)
     val uiState: StateFlow<StocksUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            stocksRepository.observeStocks().collect { stocks ->
+            combine(stocksRepository.observeStocks(), _sortOrder) { stocks, order ->
+                stocks.sortedByCode(order)
+            }.collect { stocks ->
                 if (stocks.isNotEmpty()) {
                     _uiState.value = StocksUiState.Success(stocks)
                 }
             }
         }
         refresh()
+    }
+
+    fun setSortOrder(order: StocksSortOrder) {
+        _sortOrder.value = order
     }
 
     fun refresh() {
@@ -55,3 +71,9 @@ class StocksViewModel @Inject constructor(
         }
     }
 }
+
+private fun List<Stock>.sortedByCode(order: StocksSortOrder): List<Stock> =
+    when (order) {
+        StocksSortOrder.CodeAscending -> sortedBy { it.code }
+        StocksSortOrder.CodeDescending -> sortedByDescending { it.code }
+    }
