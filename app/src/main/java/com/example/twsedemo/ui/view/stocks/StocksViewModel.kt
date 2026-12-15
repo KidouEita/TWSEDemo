@@ -22,7 +22,7 @@ enum class StocksSortOrder {
 
 sealed interface StocksUiState {
     data object Loading : StocksUiState
-    data class Success(val stocks: List<Stock>) : StocksUiState
+    data class Success(val stocks: List<StockViewObject>) : StocksUiState
     data class Error(val message: String) : StocksUiState
 }
 
@@ -51,7 +51,7 @@ class StocksViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             combine(stocksRepository.observeStocks(), _sortOrder) { stocks, order ->
-                stocks.sortedByCode(order)
+                stocks.sortedByCode(order).map { it.toViewObject() }
             }.collect { stocks ->
                 if (stocks.isNotEmpty()) {
                     _uiState.value = StocksUiState.Success(stocks)
@@ -88,3 +88,48 @@ private fun List<Stock>.sortedByCode(order: StocksSortOrder): List<Stock> =
         StocksSortOrder.CodeAscending -> sortedBy { it.code }
         StocksSortOrder.CodeDescending -> sortedByDescending { it.code }
     }
+
+/**
+ * 開盤價/收盤價的漲跌語意判斷：和 [Stock.monthlyAveragePrice] 比較，高於為 [PriceTone.Up]、
+ * 低於為 [PriceTone.Down]、相等或任一數值無法解析則為 [PriceTone.Neutral]。
+ */
+private fun priceToneAgainstAverage(price: String?, average: String?): PriceTone {
+    val priceValue = price?.toDoubleOrNull() ?: return PriceTone.Neutral
+    val averageValue = average?.toDoubleOrNull() ?: return PriceTone.Neutral
+    return when {
+        priceValue > averageValue -> PriceTone.Up
+        priceValue < averageValue -> PriceTone.Down
+        else -> PriceTone.Neutral
+    }
+}
+
+/** 漲跌價差本身的語意判斷：正數為 [PriceTone.Up]、負數為 [PriceTone.Down]、0 或無法解析為 [PriceTone.Neutral]。 */
+private fun changeTone(change: String?): PriceTone {
+    val changeValue = change?.toDoubleOrNull() ?: return PriceTone.Neutral
+    return when {
+        changeValue > 0 -> PriceTone.Up
+        changeValue < 0 -> PriceTone.Down
+        else -> PriceTone.Neutral
+    }
+}
+
+private fun Stock.toViewObject() = StockViewObject(
+    code = code,
+    date = date,
+    name = name,
+    tradeVolume = tradeVolume,
+    tradeValue = tradeValue,
+    openingPrice = openingPrice,
+    highestPrice = highestPrice,
+    lowestPrice = lowestPrice,
+    closingPrice = closingPrice,
+    change = change,
+    transaction = transaction,
+    monthlyAveragePrice = monthlyAveragePrice,
+    peRatio = peRatio,
+    dividendYield = dividendYield,
+    pbRatio = pbRatio,
+    openingPriceTone = priceToneAgainstAverage(openingPrice, monthlyAveragePrice),
+    closingPriceTone = priceToneAgainstAverage(closingPrice, monthlyAveragePrice),
+    changeTone = changeTone(change),
+)

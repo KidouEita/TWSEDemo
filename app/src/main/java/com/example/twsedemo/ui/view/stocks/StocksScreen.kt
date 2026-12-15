@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
@@ -94,7 +95,7 @@ fun StocksScreen(
 
                 is StocksUiState.Success -> {
                     StockList(
-                        stocks = state.stocks.map { it.toViewObject() },
+                        stocks = state.stocks,
                         onStockClick = { selectedStock = it },
                         latestUpdateTime = latestUpdateTime,
                     )
@@ -219,6 +220,17 @@ private fun formatUpdateTime(epochMillis: Long?): String =
         updateTimeFormatter.format(Instant.ofEpochMilli(epochMillis))
     }
 
+private val UpColor = Color(0xFFE53935)
+private val DownColor = Color(0xFF43A047)
+private val NeutralColor = Color.Gray
+
+private fun PriceTone.toColor(): Color =
+    when (this) {
+        PriceTone.Up -> UpColor
+        PriceTone.Down -> DownColor
+        PriceTone.Neutral -> NeutralColor
+    }
+
 @Composable
 private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -235,12 +247,14 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                 Text("開盤價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
                     text = stock.openingPrice ?: "",
+                    color = stock.openingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
                 Text("收盤價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
                     text = stock.closingPrice ?: "",
+                    color = stock.closingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
@@ -263,6 +277,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                 Text("漲跌價差", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
                     text = stock.change ?: "",
+                    color = stock.changeTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
@@ -339,6 +354,9 @@ private fun StockRowPreview() {
                 peRatio = "18.50",
                 dividendYield = "2.30",
                 pbRatio = "5.60",
+                openingPriceTone = PriceTone.Down,
+                closingPriceTone = PriceTone.Up,
+                changeTone = PriceTone.Up,
             ),
             onClick = {},
         )
