@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +50,7 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StocksScreen(
+    onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: StocksViewModel = hiltViewModel(),
 ) {
@@ -67,6 +69,9 @@ fun StocksScreen(
                 actions = {
                     IconButton(onClick = { showSortSheet = true }) {
                         Icon(imageVector = Icons.Default.Menu, contentDescription = "排序方式")
+                    }
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(imageVector = Icons.Default.Settings, contentDescription = "設定")
                     }
                 },
             )
