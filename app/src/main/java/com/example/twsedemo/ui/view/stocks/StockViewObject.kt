@@ -24,11 +24,7 @@ data class StockViewObject(
     val peRatio: String?,
     val dividendYield: String?,
     val pbRatio: String?,
-) {
-    /** 預設為跟隨系統淺色/深色模式自動切換的文字顏色。 */
-    val color: Color
-        @Composable get() = LocalContentColor.current
-}
+)
 
 fun Stock.toViewObject() = StockViewObject(
     code = code,
