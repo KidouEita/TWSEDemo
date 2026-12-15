@@ -41,6 +41,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.twsedemo.ui.theme.TWSEDemoTheme
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +54,7 @@ fun StocksScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val latestUpdateTime by viewModel.latestUpdateTime.collectAsStateWithLifecycle()
     var showSortSheet by remember { mutableStateOf(false) }
     var selectedStock by remember { mutableStateOf<StockViewObject?>(null) }
 
@@ -92,6 +96,7 @@ fun StocksScreen(
                     StockList(
                         stocks = state.stocks.map { it.toViewObject() },
                         onStockClick = { selectedStock = it },
+                        latestUpdateTime = latestUpdateTime,
                     )
                 }
             }
@@ -184,15 +189,35 @@ private fun SortOrderOption(
 private fun StockList(
     stocks: List<StockViewObject>,
     onStockClick: (StockViewObject) -> Unit,
+    latestUpdateTime: Long?,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier.fillMaxSize()) {
+        item {
+            Text(
+                text = "最後更新時間：${formatUpdateTime(latestUpdateTime)}",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
         items(stocks, key = { it.code }) { stock ->
             StockRow(stock = stock, onClick = { onStockClick(stock) })
             HorizontalDivider()
         }
     }
 }
+
+private val updateTimeFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
+
+private fun formatUpdateTime(epochMillis: Long?): String =
+    if (epochMillis == null) {
+        "尚未更新"
+    } else {
+        updateTimeFormatter.format(Instant.ofEpochMilli(epochMillis))
+    }
 
 @Composable
 private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modifier = Modifier) {
