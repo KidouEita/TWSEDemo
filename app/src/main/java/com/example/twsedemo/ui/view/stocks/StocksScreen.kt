@@ -67,11 +67,11 @@ fun StocksScreen(
             TopAppBar(
                 title = { Text("台股每日成交資訊") },
                 actions = {
-                    IconButton(onClick = { showSortSheet = true }) {
-                        Icon(imageVector = Icons.Default.Menu, contentDescription = "排序方式")
-                    }
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(imageVector = Icons.Default.Settings, contentDescription = "設定")
+                    }
+                    IconButton(onClick = { showSortSheet = true }) {
+                        Icon(imageVector = Icons.Default.Menu, contentDescription = "排序方式")
                     }
                 },
             )

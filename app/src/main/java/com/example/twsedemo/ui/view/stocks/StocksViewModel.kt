@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -73,7 +74,11 @@ class StocksViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (_uiState.value !is StocksUiState.Success) {
+                // Check the cache directly instead of _uiState: the local observer coroutine
+                // may not have delivered its first emission yet, so _uiState could still read
+                // Loading even though SqlDelight already has data to show.
+                val hasCachedStocks = stocksRepository.observeStocks().first().isNotEmpty()
+                if (!hasCachedStocks) {
                     _uiState.value = StocksUiState.Error(e.message ?: "發生未知錯誤")
                 }
             } finally {
