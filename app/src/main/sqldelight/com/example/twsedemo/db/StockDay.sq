@@ -1,0 +1,27 @@
+CREATE TABLE stockDayEntity (
+    code TEXT NOT NULL PRIMARY KEY,
+    date TEXT NOT NULL,
+    name TEXT NOT NULL,
+    tradeVolume TEXT NOT NULL,
+    tradeValue TEXT NOT NULL,
+    openingPrice TEXT NOT NULL,
+    highestPrice TEXT NOT NULL,
+    lowestPrice TEXT NOT NULL,
+    closingPrice TEXT NOT NULL,
+    change TEXT NOT NULL,
+    transactionCount TEXT NOT NULL
+);
+
+selectAll:
+SELECT *
+FROM stockDayEntity
+ORDER BY code;
+
+clear:
+DELETE FROM stockDayEntity;
+
+insert:
+INSERT OR REPLACE INTO stockDayEntity (
+    code, date, name, tradeVolume, tradeValue,
+    openingPrice, highestPrice, lowestPrice, closingPrice, change, transactionCount
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
