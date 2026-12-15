@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import android.widget.Toast
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -257,7 +258,6 @@ private fun StockList(
         }
         items(stocks, key = { it.code }) { stock ->
             StockRow(stock = stock, onClick = { onStockClick(stock) })
-            HorizontalDivider()
         }
     }
 }
@@ -296,82 +296,84 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp),
         color = Color.LightGray.copy(alpha = 0.2f),
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(text = stock.code, style = MaterialTheme.typography.bodySmall)
             Text(text = stock.name, style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.label_opening_price),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                 )
                 Text(
                     text = displayOrNoData(stock.openingPrice),
                     color = stock.openingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.End
                 )
                 Text(
                     stringResource(R.string.label_closing_price),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                 )
                 Text(
                     text = displayOrNoData(stock.closingPrice),
                     color = stock.closingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.End
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.label_highest_price),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                 )
                 Text(
                     text = displayOrNoData(stock.highestPrice),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.End
                 )
                 Text(
                     stringResource(R.string.label_lowest_price),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                 )
                 Text(
                     text = displayOrNoData(stock.lowestPrice),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.End
                 )
             }
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.label_change),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                 )
                 Text(
                     text = displayOrNoData(stock.change),
                     color = stock.changeTone.toColor(),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.End
                 )
                 Text(
                     stringResource(R.string.label_monthly_average_price),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                 )
                 Text(
                     text = displayOrNoData(stock.monthlyAveragePrice),
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.End
                 )
             }
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
