@@ -70,16 +70,18 @@ class StocksViewModel @Inject constructor(
                 }
             }
         }
-        refresh()
+        // Don't flip isRefreshing for this first, automatic load - that flag drives the
+        // pull-to-refresh spinner, which should only appear for a user-triggered refresh.
+        refresh(showRefreshIndicator = false)
     }
 
     fun setSortOrder(order: StocksSortOrder) {
         _sortOrder.value = order
     }
 
-    fun refresh() {
+    fun refresh(showRefreshIndicator: Boolean = true) {
         viewModelScope.launch {
-            _isRefreshing.value = true
+            if (showRefreshIndicator) _isRefreshing.value = true
             try {
                 stocksRepository.refresh()
             } catch (e: CancellationException) {
@@ -94,7 +96,7 @@ class StocksViewModel @Inject constructor(
                     _uiState.value = StocksUiState.Error(e.message ?: "發生未知錯誤")
                 }
             } finally {
-                _isRefreshing.value = false
+                if (showRefreshIndicator) _isRefreshing.value = false
             }
         }
     }
