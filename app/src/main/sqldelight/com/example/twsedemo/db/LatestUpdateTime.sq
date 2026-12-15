@@ -1,0 +1,13 @@
+CREATE TABLE latestUpdateTimeEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    updatedAt INTEGER NOT NULL
+);
+
+select:
+SELECT updatedAt
+FROM latestUpdateTimeEntity
+WHERE id = 0;
+
+upsert:
+INSERT OR REPLACE INTO latestUpdateTimeEntity (id, updatedAt)
+VALUES (0, ?);

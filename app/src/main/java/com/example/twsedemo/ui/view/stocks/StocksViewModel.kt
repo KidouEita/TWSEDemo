@@ -2,7 +2,7 @@ package com.example.twsedemo.ui.view.stocks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.twsedemo.data.model.StockDay
+import com.example.twsedemo.data.model.Stock
 import com.example.twsedemo.data.repository.StocksRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 sealed interface StocksUiState {
     data object Loading : StocksUiState
-    data class Success(val stocks: List<StockDay>) : StocksUiState
+    data class Success(val stocks: List<Stock>) : StocksUiState
     data class Error(val message: String) : StocksUiState
 }
 
@@ -32,7 +32,7 @@ class StocksViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            stocksRepository.observeStockDayAll().collect { stocks ->
+            stocksRepository.observeStocks().collect { stocks ->
                 if (stocks.isNotEmpty()) {
                     _uiState.value = StocksUiState.Success(stocks)
                 }
@@ -44,7 +44,7 @@ class StocksViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             try {
-                stocksRepository.refreshStockDayAll()
+                stocksRepository.refresh()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

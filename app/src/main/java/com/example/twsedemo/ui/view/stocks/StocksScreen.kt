@@ -23,7 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.twsedemo.data.model.StockDay
+import com.example.twsedemo.data.model.Stock
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +65,7 @@ fun StocksScreen(
 }
 
 @Composable
-private fun StockList(stocks: List<StockDay>, modifier: Modifier = Modifier) {
+private fun StockList(stocks: List<Stock>, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier.fillMaxSize()) {
         items(stocks, key = { it.code }) { stock ->
             StockRow(stock)
@@ -75,7 +75,7 @@ private fun StockList(stocks: List<StockDay>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StockRow(stock: StockDay, modifier: Modifier = Modifier) {
+private fun StockRow(stock: Stock, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -87,8 +87,8 @@ private fun StockRow(stock: StockDay, modifier: Modifier = Modifier) {
             Text(text = stock.code, style = MaterialTheme.typography.bodySmall)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(text = stock.closingPrice, style = MaterialTheme.typography.bodyLarge)
-            Text(text = stock.change, style = MaterialTheme.typography.bodySmall)
+            Text(text = stock.closingPrice ?: "-", style = MaterialTheme.typography.bodyLarge)
+            Text(text = stock.change ?: "-", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
