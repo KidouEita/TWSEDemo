@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.twsedemo.data.model.Stock
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +56,7 @@ fun StocksScreen(
                 }
 
                 is StocksUiState.Success -> {
-                    StockList(stocks = state.stocks)
+                    StockList(stocks = state.stocks.map { it.toViewObject() })
                 }
             }
         }
@@ -65,7 +64,7 @@ fun StocksScreen(
 }
 
 @Composable
-private fun StockList(stocks: List<Stock>, modifier: Modifier = Modifier) {
+private fun StockList(stocks: List<StockViewObject>, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier.fillMaxSize()) {
         items(stocks, key = { it.code }) { stock ->
             StockRow(stock)
@@ -75,7 +74,7 @@ private fun StockList(stocks: List<Stock>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StockRow(stock: Stock, modifier: Modifier = Modifier) {
+private fun StockRow(stock: StockViewObject, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -83,12 +82,12 @@ private fun StockRow(stock: Stock, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Text(text = stock.name, style = MaterialTheme.typography.bodyLarge)
-            Text(text = stock.code, style = MaterialTheme.typography.bodySmall)
+            Text(text = stock.name, color = stock.color, style = MaterialTheme.typography.bodyLarge)
+            Text(text = stock.code, color = stock.color, style = MaterialTheme.typography.bodySmall)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(text = stock.closingPrice ?: "-", style = MaterialTheme.typography.bodyLarge)
-            Text(text = stock.change ?: "-", style = MaterialTheme.typography.bodySmall)
+            Text(text = stock.closingPrice ?: "-", color = stock.color, style = MaterialTheme.typography.bodyLarge)
+            Text(text = stock.change ?: "-", color = stock.color, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
