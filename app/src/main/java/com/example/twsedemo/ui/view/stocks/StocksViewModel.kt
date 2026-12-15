@@ -6,14 +6,18 @@ import com.example.twsedemo.data.model.Stock
 import com.example.twsedemo.data.repository.StocksRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import javax.inject.Inject
 
 enum class StocksSortOrder {
@@ -26,6 +30,9 @@ sealed interface StocksUiState {
     data class Success(val stocks: List<StockViewObject>) : StocksUiState
     data class Error(val message: String) : StocksUiState
 }
+
+/** API 失敗時給畫面顯示 Toast 用的一次性事件。[code] 為 null 代表非 HTTP 錯誤（例如沒有網路）。 */
+data class ApiErrorEvent(val code: Int?, val message: String)
 
 /**
  * 畫面只訂閱 [StocksRepository] 曝露的本地快取（單向資料流：API -> SqlDelight -> UI），
@@ -45,6 +52,10 @@ class StocksViewModel @Inject constructor(
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    private val _errorEvent = MutableSharedFlow<ApiErrorEvent>(extraBufferCapacity = 1)
+    /** API 失敗時發出的一次性事件，畫面應以 Toast 顯示後即丟棄，不計入可重現的畫面狀態。 */
+    val errorEvent: SharedFlow<ApiErrorEvent> = _errorEvent.asSharedFlow()
 
     val latestUpdateTime: StateFlow<Long?> = stocksRepository.observeLatestUpdateTime()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -74,6 +85,7 @@ class StocksViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                _errorEvent.tryEmit(e.toApiErrorEvent())
                 // Check the cache directly instead of _uiState: the local observer coroutine
                 // may not have delivered its first emission yet, so _uiState could still read
                 // Loading even though SqlDelight already has data to show.
@@ -87,6 +99,13 @@ class StocksViewModel @Inject constructor(
         }
     }
 }
+
+/** HTTP 錯誤帶出狀態碼，其他（如沒有網路）則只有訊息、[ApiErrorEvent.code] 為 null。 */
+private fun Throwable.toApiErrorEvent(): ApiErrorEvent =
+    when (this) {
+        is HttpException -> ApiErrorEvent(code = code(), message = message() ?: "API 請求失敗")
+        else -> ApiErrorEvent(code = null, message = message ?: "網路連線失敗")
+    }
 
 private fun List<Stock>.sortedByCode(order: StocksSortOrder): List<Stock> =
     when (order) {

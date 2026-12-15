@@ -28,8 +28,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import android.widget.Toast
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,6 +63,18 @@ fun StocksScreen(
     val latestUpdateTime by viewModel.latestUpdateTime.collectAsStateWithLifecycle()
     var showSortSheet by remember { mutableStateOf(false) }
     var selectedStock by remember { mutableStateOf<StockViewObject?>(null) }
+
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.errorEvent.collect { event ->
+            val text = if (event.code != null) {
+                "錯誤 ${event.code}：${event.message}"
+            } else {
+                "連線錯誤：${event.message}"
+            }
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        }
+    }
 
     Scaffold(
         modifier = modifier,
