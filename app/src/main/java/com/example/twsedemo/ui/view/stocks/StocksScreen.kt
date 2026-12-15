@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -24,6 +25,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -50,6 +52,7 @@ fun StocksScreen(
     val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     var showSortSheet by remember { mutableStateOf(false) }
+    var selectedStock by remember { mutableStateOf<StockViewObject?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -86,7 +89,10 @@ fun StocksScreen(
                 }
 
                 is StocksUiState.Success -> {
-                    StockList(stocks = state.stocks.map { it.toViewObject() })
+                    StockList(
+                        stocks = state.stocks.map { it.toViewObject() },
+                        onStockClick = { selectedStock = it },
+                    )
                 }
             }
         }
@@ -103,6 +109,30 @@ fun StocksScreen(
             )
         }
     }
+
+    selectedStock?.let { stock ->
+        StockDetailDialog(stock = stock, onDismissRequest = { selectedStock = null })
+    }
+}
+
+@Composable
+private fun StockDetailDialog(stock: StockViewObject, onDismissRequest: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text("關閉")
+            }
+        },
+        title = { Text(stock.name) },
+        text = {
+            Column {
+                Text("本益比：${stock.peRatio ?: "-"}")
+                Text("殖利率：${stock.dividendYield ?: "-"}")
+                Text("股價淨值比：${stock.pbRatio ?: "-"}")
+            }
+        },
+    )
 }
 
 @Composable
@@ -151,18 +181,23 @@ private fun SortOrderOption(
 }
 
 @Composable
-private fun StockList(stocks: List<StockViewObject>, modifier: Modifier = Modifier) {
+private fun StockList(
+    stocks: List<StockViewObject>,
+    onStockClick: (StockViewObject) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(modifier = modifier.fillMaxSize()) {
         items(stocks, key = { it.code }) { stock ->
-            StockRow(stock)
+            StockRow(stock = stock, onClick = { onStockClick(stock) })
             HorizontalDivider()
         }
     }
 }
 
 @Composable
-private fun StockRow(stock: StockViewObject, modifier: Modifier = Modifier) {
+private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -280,6 +315,7 @@ private fun StockRowPreview() {
                 dividendYield = "2.30",
                 pbRatio = "5.60",
             ),
+            onClick = {},
         )
     }
 }
