@@ -133,9 +133,9 @@ private fun StockDetailDialog(stock: StockViewObject, onDismissRequest: () -> Un
         title = { Text(stock.name) },
         text = {
             Column {
-                Text("本益比：${stock.peRatio ?: "-"}")
-                Text("殖利率：${stock.dividendYield ?: "-"}")
-                Text("股價淨值比：${stock.pbRatio ?: "-"}")
+                Text("本益比：${displayOrNoData(stock.peRatio)}")
+                Text("殖利率：${displayOrNoData(stock.dividendYield)}")
+                Text("股價淨值比：${displayOrNoData(stock.pbRatio)}")
             }
         },
     )
@@ -229,7 +229,12 @@ private fun PriceTone.toColor(): Color =
         PriceTone.Up -> UpColor
         PriceTone.Down -> DownColor
         PriceTone.Neutral -> NeutralColor
+        PriceTone.NoData -> Color.Unspecified
     }
+
+/** TWSE API 對部分證券會回傳空字串而非缺少欄位，顯示時一併視為無資料。 */
+private fun displayOrNoData(value: String?): String =
+    if (value.isNullOrBlank()) "無資料" else value
 
 @Composable
 private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -246,14 +251,14 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text("開盤價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
-                    text = stock.openingPrice ?: "",
+                    text = displayOrNoData(stock.openingPrice),
                     color = stock.openingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
                 Text("收盤價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
-                    text = stock.closingPrice ?: "",
+                    text = displayOrNoData(stock.closingPrice),
                     color = stock.closingPriceTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
@@ -262,13 +267,13 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text("最高價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
-                    text = stock.highestPrice ?: "",
+                    text = displayOrNoData(stock.highestPrice),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
                 Text("最低價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
-                    text = stock.lowestPrice ?: "",
+                    text = displayOrNoData(stock.lowestPrice),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
@@ -276,14 +281,14 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
             Row(modifier = Modifier.fillMaxWidth()) {
                 Text("漲跌價差", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
-                    text = stock.change ?: "",
+                    text = displayOrNoData(stock.change),
                     color = stock.changeTone.toColor(),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
                 Text("月平均價", modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                 Text(
-                    text = stock.monthlyAveragePrice ?: "",
+                    text = displayOrNoData(stock.monthlyAveragePrice),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
@@ -299,7 +304,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    text = stock.transaction ?: "",
+                    text = displayOrNoData(stock.transaction),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
@@ -311,7 +316,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    text = stock.tradeVolume ?: "",
+                    text = displayOrNoData(stock.tradeVolume),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
@@ -323,7 +328,7 @@ private fun StockRow(stock: StockViewObject, onClick: () -> Unit, modifier: Modi
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(
-                    text = stock.tradeValue ?: "",
+                    text = displayOrNoData(stock.tradeValue),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall

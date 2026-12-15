@@ -3,13 +3,14 @@ package com.example.twsedemo.ui.view.stocks
 import com.example.twsedemo.data.model.Stock
 
 /**
- * 漲跌語意：[Up] 代表偏多（畫面上顯示為紅色）、[Down] 代表偏空（綠色）、[Neutral] 代表持平（灰色）。
- * 這裡只表達判斷結果，實際顏色由 View 端決定。
+ * 漲跌語意：[Up] 代表偏多（畫面上顯示為紅色）、[Down] 代表偏空（綠色）、[Neutral] 代表持平（灰色）、
+ * [NoData] 代表資料不足以判斷（畫面上不套用顏色規則）。這裡只表達判斷結果，實際顏色由 View 端決定。
  */
 enum class PriceTone {
     Up,
     Down,
     Neutral,
+    NoData,
 }
 
 /**

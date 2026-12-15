@@ -91,11 +91,11 @@ private fun List<Stock>.sortedByCode(order: StocksSortOrder): List<Stock> =
 
 /**
  * 開盤價/收盤價的漲跌語意判斷：和 [Stock.monthlyAveragePrice] 比較，高於為 [PriceTone.Up]、
- * 低於為 [PriceTone.Down]、相等或任一數值無法解析則為 [PriceTone.Neutral]。
+ * 低於為 [PriceTone.Down]、相等為 [PriceTone.Neutral]；任一數值為空或無法解析則為 [PriceTone.NoData]。
  */
 private fun priceToneAgainstAverage(price: String?, average: String?): PriceTone {
-    val priceValue = price?.toDoubleOrNull() ?: return PriceTone.Neutral
-    val averageValue = average?.toDoubleOrNull() ?: return PriceTone.Neutral
+    val priceValue = price?.toDoubleOrNull() ?: return PriceTone.NoData
+    val averageValue = average?.toDoubleOrNull() ?: return PriceTone.NoData
     return when {
         priceValue > averageValue -> PriceTone.Up
         priceValue < averageValue -> PriceTone.Down
@@ -103,9 +103,12 @@ private fun priceToneAgainstAverage(price: String?, average: String?): PriceTone
     }
 }
 
-/** 漲跌價差本身的語意判斷：正數為 [PriceTone.Up]、負數為 [PriceTone.Down]、0 或無法解析為 [PriceTone.Neutral]。 */
+/**
+ * 漲跌價差本身的語意判斷：正數為 [PriceTone.Up]、負數為 [PriceTone.Down]、0 為 [PriceTone.Neutral]；
+ * 空值或無法解析則為 [PriceTone.NoData]。
+ */
 private fun changeTone(change: String?): PriceTone {
-    val changeValue = change?.toDoubleOrNull() ?: return PriceTone.Neutral
+    val changeValue = change?.toDoubleOrNull() ?: return PriceTone.NoData
     return when {
         changeValue > 0 -> PriceTone.Up
         changeValue < 0 -> PriceTone.Down
