@@ -1,6 +1,8 @@
 package com.example.twsedemo.ui.view.stocks
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,16 +105,20 @@ fun StocksScreen(
         ) {
             when (val state = uiState) {
                 is StocksUiState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    // Pull-to-refresh needs a scrollable descendant to detect the drag gesture,
+                    // so even this non-list content is wrapped in verticalScroll.
+                    PullableEmptyState {
+                        CircularProgressIndicator()
+                    }
                 }
 
                 is StocksUiState.Error -> {
-                    Text(
-                        text = state.message,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(16.dp),
-                    )
+                    PullableEmptyState {
+                        Text(
+                            text = state.message,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
                 }
 
                 is StocksUiState.Success -> {
@@ -139,6 +147,20 @@ fun StocksScreen(
     selectedStock?.let { stock ->
         StockDetailDialog(stock = stock, onDismissRequest = { selectedStock = null })
     }
+}
+
+@Composable
+private fun PullableEmptyState(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
 }
 
 @Composable
